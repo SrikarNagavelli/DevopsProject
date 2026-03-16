@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduManage — SK-ResNet Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">✦</div>
+      <span>EduManage</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="overview">
+        <span class="nav-icon">⬡</span> Overview
+      </a>
+      <a href="#" class="nav-item" data-page="students">
+        <span class="nav-icon">◈</span> Students
+      </a>
+      <a href="#" class="nav-item" data-page="resources">
+        <span class="nav-icon">◫</span> Resources
+      </a>
+      <a href="#" class="nav-item" data-page="performance">
+        <span class="nav-icon">◬</span> Performance
+      </a>
+      <a href="#" class="nav-item" data-page="teaching">
+        <span class="nav-icon">◭</span> Teaching
+      </a>
+      <a href="#" class="nav-item" data-page="settings">
+        <span class="nav-icon">◉</span> Settings
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-badge">
+        <div class="admin-avatar" id="avatarLetter">A</div>
+        <div style="flex:1">
+          <div class="admin-name" id="adminName">Admin</div>
+          <div class="admin-role" id="adminRole">System Manager</div>
+        </div>
+        <button onclick="logout()" title="Logout" style="background:none;border:none;color:#7a809e;cursor:pointer;font-size:1rem;padding:4px;">⏻</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="main">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div class="page-title" id="pageTitle">Overview</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <input type="text" placeholder="Search anything..." id="globalSearch" />
+        </div>
+        <div class="notif-bell">🔔</div>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+
+    <!-- OVERVIEW PAGE -->
+    <section class="page active" id="page-overview">
+      <div class="section-heading">
+        <h2>System Overview</h2>
+        <p>Web-based Education Management — SK-ResNet powered</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:#f4d160">
+          <div class="stat-top">
+            <span class="stat-label">Total Students</span>
+            <span class="stat-icon">◈</span>
+          </div>
+          <div class="stat-value" id="statStudents">—</div>
+          <div class="stat-sub">↑ 12% from last semester</div>
+        </div>
+        <div class="stat-card" style="--accent:#a8d8a8">
+          <div class="stat-top">
+            <span class="stat-label">Active Courses</span>
+            <span class="stat-icon">◫</span>
+          </div>
+          <div class="stat-value" id="statCourses">—</div>
+          <div class="stat-sub">↑ 3 new this month</div>
+        </div>
+        <div class="stat-card" style="--accent:#b5ead7">
+          <div class="stat-top">
+            <span class="stat-label">Resources Available</span>
+            <span class="stat-icon">◭</span>
+          </div>
+          <div class="stat-value" id="statResources">—</div>
+          <div class="stat-sub">Multimedia + Software</div>
+        </div>
+        <div class="stat-card" style="--accent:#ffc8a2">
+          <div class="stat-top">
+            <span class="stat-label">SK-ResNet Accuracy</span>
+            <span class="stat-icon">◬</span>
+          </div>
+          <div class="stat-value">87.29%</div>
+          <div class="stat-sub">Best among DL models</div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="card chart-card">
+          <div class="card-header">Model Accuracy Comparison</div>
+          <canvas id="accuracyChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header">Recent Student Activity</div>
+          <ul class="activity-list" id="activityList">
+            <li class="loading-shimmer"></li>
+            <li class="loading-shimmer"></li>
+            <li class="loading-shimmer"></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS PAGE -->
+    <section class="page" id="page-students">
+      <div class="section-heading">
+        <h2>Student Management</h2>
+        <p>Track learning progress and student information</p>
+      </div>
+      <div class="card">
+        <div class="table-toolbar">
+          <input type="text" placeholder="Search students..." id="studentSearch" oninput="filterStudents()" />
+          <button class="btn-primary" onclick="openAddStudentModal()">+ Add Student</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="studentTable">
+            <thead>
+              <tr>
+                <th>ID</th><th>Name</th><th>Age</th><th>Course</th>
+                <th>Progress</th><th>Level</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="studentBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESOURCES PAGE -->
+    <section class="page" id="page-resources">
+      <div class="section-heading">
+        <h2>Resource Management</h2>
+        <p>Shared software and educational material resources</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterResources('all', this)">All</button>
+        <button class="filter-btn" onclick="filterResources('software', this)">Software</button>
+        <button class="filter-btn" onclick="filterResources('multimedia', this)">Multimedia</button>
+        <button class="filter-btn" onclick="filterResources('document', this)">Documents</button>
+      </div>
+      <div class="resource-grid" id="resourceGrid"></div>
+    </section>
+
+    <!-- PERFORMANCE PAGE -->
+    <section class="page" id="page-performance">
+      <div class="section-heading">
+        <h2>Performance Analysis</h2>
+        <p>SK-ResNet vs existing deep learning models</p>
+      </div>
+      <div class="perf-grid">
+        <div class="card chart-card">
+          <div class="card-header">Accuracy Comparison (%)</div>
+          <canvas id="perfAccuracyChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <div class="card-header">MSE & RMSE Error Metrics</div>
+          <canvas id="errorChart"></canvas>
+        </div>
+      </div>
+      <div class="card metrics-summary">
+        <div class="card-header">Model Summary Table</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Model</th><th>Accuracy (%)</th><th>MSE</th><th>RMSE</th><th>Verdict</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>CNN</td><td>81.20</td><td>0.412</td><td>0.402</td><td><span class="badge badge-warn">Baseline</span></td></tr>
+              <tr><td>DenseNet</td><td>83.75</td><td>0.370</td><td>0.362</td><td><span class="badge badge-warn">Moderate</span></td></tr>
+              <tr><td>ResNet</td><td>85.90</td><td>0.310</td><td>0.298</td><td><span class="badge badge-info">Good</span></td></tr>
+              <tr><td><strong>SK-ResNet (Ours)</strong></td><td><strong>87.29</strong></td><td><strong>0.259</strong></td><td><strong>0.249</strong></td><td><span class="badge badge-success">Best</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEACHING PAGE -->
+    <section class="page" id="page-teaching">
+      <div class="section-heading">
+        <h2>Teaching Management</h2>
+        <p>Courses, classrooms, and teaching strategies</p>
+      </div>
+      <div class="card">
+        <div class="card-header">Active Courses</div>
+        <div class="table-wrap">
+          <table class="data-table" id="courseTable">
+            <thead>
+              <tr><th>Course ID</th><th>Course Name</th><th>Instructor</th><th>Students</th><th>Fee-Based</th><th>Status</th></tr>
+            </thead>
+            <tbody id="courseBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1.5rem">
+        <div class="card-header">Classroom Observations</div>
+        <div class="observation-list" id="observationList"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS PAGE -->
+    <section class="page" id="page-settings">
+      <div class="section-heading">
+        <h2>System Management</h2>
+        <p>User roles, access rights, and configurations</p>
+      </div>
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-header">User Role Configuration</div>
+          <div class="role-list" id="roleList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">System Interface Settings</div>
+          <div class="settings-form">
+            <div class="form-group">
+              <label>Platform Name</label>
+              <input type="text" value="EduManage SK-ResNet System" />
+            </div>
+            <div class="form-group">
+              <label>Default Language</label>
+              <select><option>English</option><option>Chinese</option></select>
+            </div>
+            <div class="form-group">
+              <label>Session Timeout (mins)</label>
+              <input type="number" value="30" />
+            </div>
+            <div class="form-group toggle-group">
+              <label>Enable Attendance Logging</label>
+              <div class="toggle active" onclick="this.classList.toggle('active')"></div>
+            </div>
+            <div class="form-group toggle-group">
+              <label>Cloud Sync (SK-ResNet)</label>
+              <div class="toggle active" onclick="this.classList.toggle('active')"></div>
+            </div>
+            <button class="btn-primary" style="margin-top:1rem">Save Settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ADD STUDENT MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <span>Add New Student</span>
+        <button onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Full Name</label><input type="text" id="newName" placeholder="e.g. Arjun Kumar"/></div>
+        <div class="form-group"><label>Age</label><input type="number" id="newAge" placeholder="e.g. 20"/></div>
+        <div class="form-group"><label>Course</label>
+          <select id="newCourse">
+            <option>Machine Learning</option>
+            <option>Web Development</option>
+            <option>Data Science</option>
+            <option>Cloud Computing</option>
+            <option>Deep Learning</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Level</label>
+          <select id="newLevel">
+            <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="addStudent()">Add Student</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const __user = sessionStorage.getItem('eduUser');
+    if (!__user) { window.location.href = 'login.html'; }
+    else {
+      const u = JSON.parse(__user);
+      document.getElementById('adminName').textContent    = u.role;
+      document.getElementById('adminRole').textContent    = u.email;
+      document.getElementById('avatarLetter').textContent = u.role.charAt(0);
+    }
+    function logout() {
+      sessionStorage.removeItem('eduUser');
+      window.location.href = 'login.html';
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
